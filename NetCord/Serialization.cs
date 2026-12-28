@@ -58,6 +58,7 @@ namespace NetCord;
 [JsonSerializable(typeof(JsonGuildStickersUpdateEventArgs))]
 [JsonSerializable(typeof(JsonGuildEmojisUpdateEventArgs))]
 [JsonSerializable(typeof(JsonGuildBanEventArgs))]
+[JsonSerializable(typeof(JsonGuildAuditLogEntryCreateEventArgs))]
 [JsonSerializable(typeof(JsonAuditLogEntry))]
 [JsonSerializable(typeof(JsonGuild))]
 [JsonSerializable(typeof(JsonGuildThreadUsersUpdateEventArgs))]

@@ -1289,7 +1289,11 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                 break;
             case "GUILD_AUDIT_LOG_ENTRY_CREATE":
                 {
-                    await InvokeEventAsync(_guildAuditLogEntryCreate, data, static data => new(data.ToObject(Serialization.Default.JsonAuditLogEntry), GetGuildId(data))).ConfigureAwait(false);
+                    await InvokeEventAsync(_guildAuditLogEntryCreate, data, static data =>
+                    {
+                        var json = data.ToObject(Serialization.Default.JsonGuildAuditLogEntryCreateEventArgs);
+                        return new(json, json.GuildId);
+                    }).ConfigureAwait(false);
                 }
                 break;
             case "GUILD_BAN_ADD":
