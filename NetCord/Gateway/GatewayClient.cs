@@ -1403,12 +1403,12 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                 break;
             case "INTEGRATION_CREATE":
                 {
-                    await InvokeEventAsync(_guildIntegrationCreate, (Data: data, RestClient: Rest), static data => new(new(data.Data.ToObject(Serialization.Default.JsonIntegration), data.RestClient), GetGuildId(data.Data))).ConfigureAwait(false);
+                    await InvokeEventAsync(_guildIntegrationCreate, (Data: data, RestClient: Rest), CreateGuildIntegrationEventArgs).ConfigureAwait(false);
                 }
                 break;
             case "INTEGRATION_UPDATE":
                 {
-                    await InvokeEventAsync(_guildIntegrationUpdate, (Data: data, RestClient: Rest), static data => new(new(data.Data.ToObject(Serialization.Default.JsonIntegration), data.RestClient), GetGuildId(data.Data))).ConfigureAwait(false);
+                    await InvokeEventAsync(_guildIntegrationUpdate, (Data: data, RestClient: Rest), CreateGuildIntegrationEventArgs).ConfigureAwait(false);
                 }
                 break;
             case "INTEGRATION_DELETE":
@@ -1583,7 +1583,11 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                 break;
         }
 
-        static ulong GetGuildId(JsonElement data) => data.GetProperty("guild_id"u8).ToObject(Serialization.Default.UInt64);
+        static GuildIntegrationEventArgs CreateGuildIntegrationEventArgs((JsonElement Data, RestClient RestClient) data)
+        {
+            var json = data.Data.ToObject(Serialization.Default.JsonGuildIntegrationEventArgs);
+            return new(new(json, data.RestClient), json.GuildId);
+        }
     }
 
     protected override void Dispose(bool disposing)

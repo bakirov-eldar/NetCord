@@ -71,6 +71,7 @@ public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBas
 
         Assert.AreEqual(123UL, data.Deserialize<JsonRoleEventArgs>(Discord.SerializerOptions)?.GuildId);
         Assert.AreEqual(123UL, data.Deserialize<JsonGuildUserEventArgs>(Discord.SerializerOptions)?.GuildId);
+        Assert.AreEqual(123UL, data.Deserialize<JsonGuildIntegrationEventArgs>(Discord.SerializerOptions)?.GuildId);
         Assert.AreEqual(123UL, data.Deserialize<JsonGuildThreadUserUpdateEventArgs>(Discord.SerializerOptions)?.GuildId);
         Assert.AreEqual(123UL, data.Deserialize<JsonGuildAuditLogEntryCreateEventArgs>(Discord.SerializerOptions)?.GuildId);
     }
