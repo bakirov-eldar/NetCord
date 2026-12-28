@@ -19,13 +19,13 @@ public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBas
             Compression = new UncompressedGatewayCompression(),
         });
 
-        List<JsonGatewayMessage> dispatches = [];
+        List<GatewayDispatch> dispatches = [];
         ulong? messageId = null;
         TaskCompletionSource<UnknownEventEventArgs> unknownEvent = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        client.Dispatch += message =>
+        client.Dispatch += dispatch =>
         {
-            dispatches.Add(message);
+            dispatches.Add(dispatch);
             return default;
         };
         client.MessageDelete += args =>
@@ -49,11 +49,12 @@ public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBas
         Assert.AreEqual(GatewayOpcode.Dispatch, dispatches[0].Opcode);
         Assert.AreEqual("MESSAGE_DELETE", dispatches[0].Event);
         Assert.AreEqual(1, dispatches[0].SequenceNumber);
-        Assert.AreEqual("""{"id":"123","channel_id":"456"}""", dispatches[0].Data?.GetRawText());
+        Assert.AreEqual("""{"id":"123","channel_id":"456"}""", dispatches[0].Data.GetRawText());
         Assert.AreEqual(unknown.Name, dispatches[1].Event);
         Assert.AreEqual(2, dispatches[1].SequenceNumber);
         Assert.AreEqual(unknown.Data, dispatches[1].Data);
-        Assert.AreEqual("""{"extra":true}""", dispatches[1].Data?.GetRawText());
+        Assert.AreEqual("""{"extra":true}""", dispatches[1].Data.GetRawText());
+        Assert.AreEqual(unknown.Data, ((IJsonModel<JsonGatewayMessage>)dispatches[1]).JsonModel.Data);
     }
 
     private sealed class DispatchWebSocketConnection : MockWebSocketConnection

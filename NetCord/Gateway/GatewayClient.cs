@@ -809,7 +809,7 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
     /// <summary>
     /// Raised for every <see cref="GatewayOpcode.Dispatch"/> received from the Gateway, including unknown events.
     /// </summary>
-    public partial event Func<JsonGatewayMessage, ValueTask>? Dispatch;
+    public partial event Func<GatewayDispatch, ValueTask>? Dispatch;
 
     #endregion
 
@@ -1007,7 +1007,7 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                     return $"'{s.Event}' event received.";
                 });
 
-                var dispatchTask = InvokeEventAsync(_dispatch, message, static data => data);
+                var dispatchTask = InvokeEventAsync(_dispatch, message, static data => new(data));
 
                 try
                 {
