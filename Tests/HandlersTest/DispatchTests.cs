@@ -4,6 +4,7 @@ using NetCord;
 using NetCord.Gateway;
 using NetCord.Gateway.Compression;
 using NetCord.Gateway.JsonModels;
+using NetCord.Gateway.JsonModels.EventArgs;
 
 namespace HandlersTest;
 
@@ -61,6 +62,14 @@ public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBas
         Assert.AreEqual(unknown.Data, dispatches[1].Data);
         Assert.AreEqual("""{"extra":true}""", dispatches[1].Data.GetRawText());
         Assert.AreEqual(unknown.Data, ((IJsonModel<JsonGatewayMessage>)dispatches[1]).JsonModel.Data);
+    }
+
+    [TestMethod]
+    public void GuildEventModelsDeserializeGuildId()
+    {
+        var data = JsonSerializer.SerializeToElement(new { guild_id = "123" });
+
+        Assert.AreEqual(123UL, data.Deserialize<JsonRoleEventArgs>(Discord.SerializerOptions)?.GuildId);
     }
 
     [TestMethod]
