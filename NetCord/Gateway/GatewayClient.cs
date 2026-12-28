@@ -1272,9 +1272,9 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                 break;
             case "GUILD_UPDATE":
                 {
-                    var guildId = GetGuildId(data);
-                    if (Cache.Guilds.TryGetValue(guildId, out var oldGuild))
-                        await InvokeEventAsync(_guildUpdate, this, new(data.ToObject(Serialization.Default.JsonGuild), Id, oldGuild, Cache), static (client, guild) => client.Cache = client.Cache.CacheGuild(guild)).ConfigureAwait(false);
+                    var json = data.ToObject(Serialization.Default.JsonGuild);
+                    if (Cache.Guilds.TryGetValue(json.Id, out var oldGuild))
+                        await InvokeEventAsync(_guildUpdate, this, new(json, Id, oldGuild, Cache), static (client, guild) => client.Cache = client.Cache.CacheGuild(guild)).ConfigureAwait(false);
                 }
                 break;
             case "GUILD_DELETE":

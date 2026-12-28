@@ -10,14 +10,20 @@ namespace HandlersTest;
 [TestClass]
 public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBase
 {
+    private static GatewayClient CreateClient<TConnection>(IGatewayClientCacheProvider? cacheProvider = null) where TConnection : MockWebSocketConnection, new()
+    {
+        return new(new BotToken("NO.T.A.REAL.TOKEN"), new()
+        {
+            WebSocketConnectionProvider = new MockWebSocketConnectionProvider<TConnection>(),
+            Compression = new UncompressedGatewayCompression(),
+            CacheProvider = cacheProvider,
+        });
+    }
+
     [TestMethod]
     public async ValueTask DispatchReceivesKnownAndUnknownEventsAsync()
     {
-        using GatewayClient client = new(new BotToken("NO.T.A.REAL.TOKEN"), new()
-        {
-            WebSocketConnectionProvider = new MockWebSocketConnectionProvider<DispatchWebSocketConnection>(),
-            Compression = new UncompressedGatewayCompression(),
-        });
+        using var client = CreateClient<DispatchWebSocketConnection>();
 
         List<GatewayDispatch> dispatches = [];
         ulong? messageId = null;
@@ -55,6 +61,45 @@ public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBas
         Assert.AreEqual(unknown.Data, dispatches[1].Data);
         Assert.AreEqual("""{"extra":true}""", dispatches[1].Data.GetRawText());
         Assert.AreEqual(unknown.Data, ((IJsonModel<JsonGatewayMessage>)dispatches[1]).JsonModel.Data);
+    }
+
+    [TestMethod]
+    public async ValueTask GuildUpdateUsesGuildObjectIdAsync()
+    {
+        var cacheProvider = ImmutableGatewayClientCacheProvider.FromJson(new()
+        {
+            Guilds = [new() { Id = 123, Name = "Before" }],
+        });
+        using var client = CreateClient<GuildUpdateWebSocketConnection>(cacheProvider);
+        TaskCompletionSource<Guild> guildUpdate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        client.GuildUpdate += guild =>
+        {
+            guildUpdate.SetResult(guild);
+            return default;
+        };
+
+        await client.StartAsync(cancellationToken: context.CancellationToken).ConfigureAwait(false);
+        var updated = await guildUpdate.Task.WaitAsync(TimeSpan.FromSeconds(10), context.CancellationToken).ConfigureAwait(false);
+        await client.CloseAsync(cancellationToken: context.CancellationToken).ConfigureAwait(false);
+
+        Assert.AreEqual(123UL, updated.Id);
+        Assert.AreEqual("After", updated.Name);
+    }
+
+    private sealed class GuildUpdateWebSocketConnection : MockWebSocketConnection
+    {
+        protected override JsonGatewayMessage CreateMessage(int seq) => seq switch
+        {
+            1 => new()
+            {
+                Opcode = GatewayOpcode.Dispatch,
+                SequenceNumber = seq,
+                Event = "GUILD_UPDATE",
+                Data = JsonSerializer.SerializeToElement(new { id = "123", name = "After" }),
+            },
+            _ => new() { Opcode = GatewayOpcode.Heartbeat },
+        };
     }
 
     private sealed class DispatchWebSocketConnection : MockWebSocketConnection
