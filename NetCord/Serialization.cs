@@ -61,6 +61,7 @@ namespace NetCord;
 [JsonSerializable(typeof(JsonAuditLogEntry))]
 [JsonSerializable(typeof(JsonGuild))]
 [JsonSerializable(typeof(JsonGuildThreadUsersUpdateEventArgs))]
+[JsonSerializable(typeof(JsonGuildThreadUserUpdateEventArgs))]
 [JsonSerializable(typeof(JsonThreadUser))]
 [JsonSerializable(typeof(JsonGuildThreadListSyncEventArgs))]
 [JsonSerializable(typeof(JsonChannel))]

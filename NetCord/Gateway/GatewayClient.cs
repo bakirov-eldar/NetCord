@@ -174,7 +174,7 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
 
     /// <summary>
     /// Sent when the <see cref="Rest.GuildThreadUser"/> object for the bot is updated. This event is largely just a signal that you are a member of the thread.
-    /// The inner payload is a <see cref="GuildThreadUserUpdateEventArgs"/> object with a set <see cref="GuildThreadUsersUpdateEventArgs.GuildId"/>.<br/>
+    /// The inner payload is a <see cref="GuildThreadUserUpdateEventArgs"/> object with a set <see cref="GuildThreadUserUpdateEventArgs.GuildId"/>.<br/>
     /// </summary>
     /// <remarks>
     /// <br/> Required Intents: <see cref="GatewayIntents.Guilds"/>
@@ -1249,7 +1249,11 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                 break;
             case "THREAD_MEMBER_UPDATE":
                 {
-                    await InvokeEventAsync(_guildThreadUserUpdate, (Data: data, RestClient: Rest), static data => new(new(data.Data.ToObject(Serialization.Default.JsonThreadUser), data.RestClient), GetGuildId(data.Data))).ConfigureAwait(false);
+                    await InvokeEventAsync(_guildThreadUserUpdate, (Data: data, RestClient: Rest), static data =>
+                    {
+                        var json = data.Data.ToObject(Serialization.Default.JsonGuildThreadUserUpdateEventArgs);
+                        return new(new(json, data.RestClient), json.GuildId);
+                    }).ConfigureAwait(false);
                 }
                 break;
             case "THREAD_MEMBERS_UPDATE":
