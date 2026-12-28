@@ -70,6 +70,7 @@ public sealed class DispatchTests(TestContext context) : GatewayHandlerTesterBas
         var data = JsonSerializer.SerializeToElement(new { guild_id = "123" });
 
         Assert.AreEqual(123UL, data.Deserialize<JsonRoleEventArgs>(Discord.SerializerOptions)?.GuildId);
+        Assert.AreEqual(123UL, data.Deserialize<JsonGuildUserEventArgs>(Discord.SerializerOptions)?.GuildId);
     }
 
     [TestMethod]

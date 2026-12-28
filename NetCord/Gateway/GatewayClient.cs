@@ -1317,14 +1317,14 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                 break;
             case "GUILD_MEMBER_ADD":
                 {
-                    var json = data.ToObject(Serialization.Default.JsonGuildUser);
-                    await InvokeEventAsync(_guildUserAdd, this, new(json, GetGuildId(data), Rest), static (client, user) => client.Cache = client.Cache.CacheGuildUser(user)).ConfigureAwait(false);
+                    var json = data.ToObject(Serialization.Default.JsonGuildUserEventArgs);
+                    await InvokeEventAsync(_guildUserAdd, this, new(json, json.GuildId, Rest), static (client, user) => client.Cache = client.Cache.CacheGuildUser(user)).ConfigureAwait(false);
                 }
                 break;
             case "GUILD_MEMBER_UPDATE":
                 {
-                    var json = data.ToObject(Serialization.Default.JsonGuildUser);
-                    await InvokeEventAsync(_guildUserUpdate, this, new(json, GetGuildId(data), Rest), static (client, user) => client.Cache = client.Cache.CacheGuildUser(user)).ConfigureAwait(false);
+                    var json = data.ToObject(Serialization.Default.JsonGuildUserEventArgs);
+                    await InvokeEventAsync(_guildUserUpdate, this, new(json, json.GuildId, Rest), static (client, user) => client.Cache = client.Cache.CacheGuildUser(user)).ConfigureAwait(false);
                 }
                 break;
             case "GUILD_MEMBER_REMOVE":
